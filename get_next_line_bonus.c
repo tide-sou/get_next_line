@@ -12,50 +12,25 @@
 
 #include "get_next_line_bonus.h"
 
-static char	*read_line(int fd, char *stash, char *buff)
-{
-	int	bytes;
-
-	bytes = 1;
-	while (bytes > 0 && !new_line_in_stash(stash))
-	{
-		bytes = read(fd, buff, BUFFER_SIZE);
-		if (bytes >= 0)
-		{
-			buff[bytes] = '\0';
-			stash = add_to_stash(stash, buff);
-			if (!stash)
-				bytes = 0;
-		}
-	}
-	if (bytes < 0)
-	{
-		free(stash);
-		return (NULL);
-	}
-	return (stash);
-}
-
 char	*get_next_line(int fd)
 {
-	static char	*stash[1024];
-	char		*buff;
+	static char	buff[FD_MAX][BUFFER_SIZE + 1];
+	char		*stash;
 	char		*line;
+	int			i;
+	int			j;
 
-	if (fd < 0 || fd >= 1024 || BUFFER_SIZE <= 0)
+	if (fd < 0 || fd >= FD_MAX || BUFFER_SIZE <= 0)
 		return (NULL);
-	buff = malloc((size_t)BUFFER_SIZE + 1);
-	if (!buff)
-		return (NULL);
-	stash[fd] = read_line(fd, stash[fd], buff);
-	free(buff);
-	line = get_line(stash[fd]);
-	if (!line)
-	{
-		free(stash[fd]);
-		stash[fd] = NULL;
-		return (NULL);
-	}
-	stash[fd] = cut_stash(stash[fd], ft_strlen(line));
+	stash = add_to_stash(NULL, buff[fd]);
+	if (stash)
+		stash = read_line(fd, stash, buff[fd]);
+	line = get_line(stash);
+	i = ft_strlen(line);
+	j = 0;
+	while (line && stash[i])
+		buff[fd][j++] = stash[i++];
+	buff[fd][j] = '\0';
+	free(stash);
 	return (line);
 }

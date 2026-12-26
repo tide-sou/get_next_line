@@ -17,13 +17,19 @@
 #  define BUFFER_SIZE 42
 # endif
 
+# if BUFFER_SIZE > 65536
+#  define FD_MAX 16
+# else
+#  define FD_MAX 1024
+# endif
+
 # include <unistd.h>
 # include <stdlib.h>
 
 char	*get_next_line(int fd);
 char	*add_to_stash(char *stash, char *buff);
 int		new_line_in_stash(char *stash);
-char	*cut_stash(char *stash, int cut);
+char	*read_line(int fd, char *stash, char *buff);
 char	*get_line(char *stash);
 size_t	ft_strlen(const char *str);
 

@@ -80,30 +80,28 @@ char	*get_line(char *stash)
 	return (ret);
 }
 
-char	*cut_stash(char *stash, int cut)
+char	*read_line(int fd, char *stash, char *buff)
 {
-	int		size_of_stash;
-	char	*new_stash;
-	int		i;
+	int	bytes;
 
-	size_of_stash = 0;
-	while (stash[size_of_stash])
-		size_of_stash++;
-	new_stash = malloc(size_of_stash - cut + 1);
-	if (!new_stash)
+	bytes = 1;
+	while (bytes > 0 && !new_line_in_stash(stash))
+	{
+		bytes = read(fd, buff, BUFFER_SIZE);
+		if (bytes >= 0)
+		{
+			buff[bytes] = '\0';
+			stash = add_to_stash(stash, buff);
+			if (!stash)
+				bytes = 0;
+		}
+	}
+	if (bytes < 0)
 	{
 		free(stash);
 		return (NULL);
 	}
-	i = 0;
-	while (stash[i + cut])
-	{
-		new_stash[i] = stash[i + cut];
-		i++;
-	}
-	free(stash);
-	new_stash[i] = '\0';
-	return (new_stash);
+	return (stash);
 }
 
 size_t	ft_strlen(const char *str)

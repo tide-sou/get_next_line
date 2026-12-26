@@ -55,29 +55,30 @@ while (line)
 
 ## Algorithm
 
-`read` returns blocks of bytes, not lines. A block may hold part of a line or several lines, so the unused text must be kept for the next call. It is kept in a static string called `stash`.
+`read` returns blocks of bytes, not lines. A block may hold part of a line or several lines, so the unused text must be kept for the next call. It is kept in a static array called `buff`, of size `BUFFER_SIZE + 1`, which is also the buffer passed to `read`.
 
 Each call does four things:
 
-1. **Read.** While `stash` has no `\n`, read up to `BUFFER_SIZE` bytes and append them to `stash`. Stop at end of file or on error.
+1. **Read.** Copy the leftover text from `buff` into a heap string called `stash`. While `stash` has no `\n`, read up to `BUFFER_SIZE` bytes into `buff` and append them to `stash`. Stop at end of file or on error.
 2. **Extract.** Copy from the start of `stash` up to and including the first `\n`, or up to the end if there is none.
-3. **Trim.** Replace `stash` with the text that follows the returned line.
+3. **Save.** Copy the text that follows the line back into `buff`, then free `stash`.
 4. **Return** the line.
 
-On a read error, or when there is nothing left, `stash` is freed and the function returns `NULL`.
+On a read error, or when there is nothing left, `buff` is emptied and the function returns `NULL`.
 
 ### Why this approach
 
 - It stops reading as soon as a `\n` is available, so the whole file is never loaded in advance.
 - It works with any positive `BUFFER_SIZE` and with lines longer than the buffer.
 - It works with standard input, since it never needs to move backwards in the file.
-- The temporary buffer is allocated with `malloc`, so a large `BUFFER_SIZE` does not overflow the stack.
+- `buff` is static, so a large `BUFFER_SIZE` does not overflow the stack.
+- The only heap memory left after a call is the returned line, so stopping before the end of the file does not leak.
 
 The trade-off is that `stash` is copied every time it grows, which is slow for very long lines with a very small `BUFFER_SIZE`.
 
 ### Bonus: multiple file descriptors
 
-The single static variable becomes an array, `static char *stash[1024]`, indexed by the file descriptor. Each descriptor has its own leftover text, so calls can be mixed freely. Descriptors of 1024 or higher are rejected with `NULL`.
+The single static variable gets a second dimension, `static char buff[FD_MAX][BUFFER_SIZE + 1]`, indexed by the file descriptor. Each descriptor has its own leftover text, so calls can be mixed freely. `FD_MAX` is 1024, or 16 when `BUFFER_SIZE` is above 65536 to keep the static memory reasonable. Descriptors of `FD_MAX` or higher are rejected with `NULL`.
 
 ## Resources
 
