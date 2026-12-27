@@ -6,7 +6,7 @@
 /*   By: tide-sou <tide-sou@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/20 13:35:19 by tide-sou          #+#    #+#             */
-/*   Updated: 2026/12/26 00:37:35 by tide-sou         ###   ########.fr       */
+/*   Updated: 2026/12/27 23:31:46 by tide-sou         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,3 +34,19 @@ char	*get_next_line(int fd)
 	free(stash);
 	return (line);
 }
+
+// #include <fcntl.h>
+// #include <stdio.h>
+
+// int	main(void)
+// {
+// 	int		fd;
+// 	char	*line;
+
+// 	fd = open("README.md", O_RDONLY);
+// 	line = get_next_line(fd);
+// 	printf("%s", line);
+// 	free(line);
+// 	close(fd);
+// 	return (0);
+// }
